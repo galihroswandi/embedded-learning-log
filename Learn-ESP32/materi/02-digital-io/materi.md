@@ -1,24 +1,29 @@
-# Topik 02 — Digital I/O (Arduino Uno)
+# Topik 02 — Digital I/O (ESP32)
 
 ## [PERANGKAT]
 
 Komponen yang dibutuhkan:
 
-- 1x Arduino Uno + kabel USB
+- 1x ESP32 dev board + kabel USB
+- 1x LED (warna bebas) + 1x resistor 220Ω — ESP32 (beda dari Arduino
+  Uno) TIDAK punya LED built-in yang bisa dipakai bebas di kebanyakan
+  dev board, jadi LED-nya eksternal, dipasang di breadboard
 - 1x push button (tactile switch 4-kaki atau 2-kaki)
-- 2x kabel jumper (male-to-male)
-- Breadboard (opsional tapi memudahkan pemasangan push button)
+- Beberapa kabel jumper (male-to-male)
+- Breadboard
 
-Tidak perlu resistor eksternal — pakai `INPUT_PULLUP` (dijelaskan di
-bawah) supaya resistor pull-up dari dalam chip Arduino yang dipakai.
+Tidak perlu resistor eksternal untuk push button — pakai
+`INPUT_PULLUP` (dijelaskan di bawah) supaya resistor pull-up dari
+dalam chip ESP32 yang dipakai. Resistor 220Ω di atas khusus untuk
+LED, bukan untuk button.
 
 | Pin | Fungsi | Kenapa pin ini |
 |-----|--------|----------------|
-| 13  | Output ke LED bawaan (built-in) | Pin 13 di Arduino Uno terhubung langsung ke LED yang sudah tertanam di board, sama seperti topik 01 — tidak perlu LED eksternal. |
-| 7   | Input dari push button | Pin digital biasa, tidak perlu kapabilitas khusus (PWM/analog) karena cuma baca HIGH/LOW. Pin 7 dipilih sembarang selama bukan pin 0/1 (dipakai Serial) atau pin 13 (dipakai LED). |
-| GND | Ground untuk push button | Salah satu kaki push button harus terhubung ke GND supaya saat ditekan, pin 7 "ditarik" ke LOW (lihat penjelasan `INPUT_PULLUP` di bawah). |
+| GPIO 16 | Output ke LED eksternal | GPIO umum, bebas dipakai OUTPUT, tidak overlap dengan pin strapping/boot ESP32. Pin ini juga yang sudah kamu wiring sendiri di breadboard. |
+| GPIO 4  | Input dari push button | GPIO umum yang punya resistor pull-up internal (beberapa pin ESP32, misalnya GPIO 34-39, TIDAK punya pull-up internal — jadi tidak cocok untuk `INPUT_PULLUP`). GPIO 4 aman dan tidak dipakai fungsi khusus lain. |
+| GND | Ground untuk push button & LED | Satu kaki push button ke GND supaya saat ditekan, GPIO 4 "ditarik" ke LOW. Kaki LED (lewat resistor) juga butuh jalur ke GND untuk melengkapi rangkaian. |
 
-Wiring: satu kaki push button → pin 7, kaki lainnya (di sisi
+Wiring push button: satu kaki → GPIO 4, kaki lainnya (di sisi
 berlawanan tombol) → salah satu pin GND di board.
 
 ## [KONSEP]
@@ -51,11 +56,11 @@ tantangan di bawah):
 
 void setup() {
   Serial.begin(9600);
-  pinMode(7, INPUT);
+  pinMode(4, INPUT);
 }
 
 void loop() {
-  int nilai = digitalRead(7);
+  int nilai = digitalRead(4);
   Serial.println(nilai); // cetak 0 atau 1 ke Serial Monitor
   delay(200);
 }
@@ -85,7 +90,7 @@ Contoh pemakaian singkat:
 #include <Arduino.h>
 
 void setup() {
-  pinMode(2, INPUT_PULLUP);
+  pinMode(27, INPUT_PULLUP);
 }
 
 void loop() {
@@ -110,9 +115,9 @@ jalan terus tanpa henti, dan kamu cek nilainya manual tiap kali.
 
 Urutan kejadian tiap satu putaran `loop()`:
 
-1. Arduino baca tegangan di pin 7 → dapat HIGH atau LOW
+1. ESP32 baca tegangan di GPIO 4 → dapat HIGH atau LOW
 2. Program cek: nilai itu HIGH atau LOW?
-3. Berdasarkan hasil cek, program set pin 13 ke HIGH atau LOW
+3. Berdasarkan hasil cek, program set GPIO 16 ke HIGH atau LOW
 4. Balik lagi ke langkah 1 (loop() dipanggil ulang dari awal)
 
 Karena secepat itu berulang, dari sudut pandang kamu yang menekan
@@ -135,9 +140,10 @@ baliknya Arduino terus-menerus nanya berulang kali per detik.
 
 ## [TANTANGAN]
 
-Buat rangkaian: 1 LED di pin 13 (built-in LED, seperti topik 01) dan
-1 push button yang terhubung ke pin 7 dan GND. Pakai `INPUT_PULLUP`
-untuk pin button (tidak perlu resistor eksternal).
+Kamu sudah wiring LED eksternal (lewat resistor 220Ω) di GPIO 16.
+Sekarang tambahkan 1 push button yang terhubung ke GPIO 4 dan GND.
+Pakai `INPUT_PULLUP` untuk pin button (tidak perlu resistor eksternal
+untuk button-nya).
 
 Logika yang harus kamu bangun: selama tombol DITEKAN, LED menyala.
 Selama tombol TIDAK ditekan, LED mati. (Ini bukan toggle — LED
@@ -146,8 +152,8 @@ mengikuti kondisi tombol secara langsung/real-time.)
 ```cpp
 #include <Arduino.h>
 
-const int PIN_LED = 13;
-const int PIN_BUTTON = 7;
+const int PIN_LED = 16;
+const int PIN_BUTTON = 4;
 
 void setup()
 {
@@ -164,9 +170,9 @@ void loop()
 
 ## [JALANKAN]
 
-1. Rangkai push button: satu kaki ke pin 7, kaki lainnya ke GND.
+1. Rangkai push button: satu kaki ke GPIO 4, kaki lainnya ke GND.
 2. Upload kode.
-3. Tekan tombol → LED (pin 13) harus menyala selama ditekan.
+3. Tekan tombol → LED (GPIO 16) harus menyala selama ditekan.
 4. Lepas tombol → LED harus mati.
 
 ## [CEK PAHAM]

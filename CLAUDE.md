@@ -21,6 +21,17 @@ adalah latihan belajar coding untuk pemula.
   jadi instruksi di file ini harus diikuti persis saat generate file
   di project
 
+## Gaya diskusi/penjelasan (di CHAT, bukan file materi)
+
+- JANGAN kasih penjelasan panjang sekaligus (misal seluruh [KONSEP]
+  dalam satu balasan). Bahas PELAN-PELAN, satu bagian/potongan kecil
+  per balasan.
+- Setelah jelasin satu bagian kecil, BERHENTI dan tunggu respon saya
+  (paham/nanya/lanjut) sebelum lanjut ke bagian berikutnya. Jangan
+  langsung dump semua sekaligus walau materinya sudah tersedia di file.
+- Ini soal cara diskusi di chat — beda dari isi file materi.md yang
+  memang sudah lengkap tertulis di sana.
+
 ## ATURAN PALING PENTING — JANGAN DILANGGAR
 
 1. **JANGAN PERNAH menuliskan kode solusi lengkap (file .ino utuh yang
@@ -138,9 +149,15 @@ bagian ini sama sekali kecuali saya minta eksplisit di chat (misal
 10. menuju-flight-controller (ESP32) — ringkasan & diagram alur (boleh
     lebih naratif karena bukan tantangan koding baru)
 
-Arduino Uno dipakai untuk topik 01-05, pindah ke ESP32 mulai topik 06
-(butuh I2C & nanti WiFi/BT). Sertakan catatan perbedaan pin/sintaks
-Arduino Uno vs ESP32 di topik yang relevan.
+UPDATE 2026-08-20: semua topik (01-10) sekarang dikerjakan pakai ESP32
+saja (bukan Arduino Uno seperti rencana awal di atas) — project
+"Learn Arduino" (Uno) tidak dipakai lagi, dibiarkan sebagai arsip.
+Materi topik ada di `Learn-ESP32/materi/`. Perhatikan perbedaan pin
+ESP32 vs Uno saat menulis materi (nomor GPIO beda, tidak semua pin
+punya pull-up internal — misal GPIO 34-39 tidak punya, GPIO strapping
+seperti 0/2/5/12/15 sebaiknya dihindari untuk pemula, dan ESP32
+kebanyakan dev board TIDAK punya LED built-in yang bebas dipakai
+sehingga LED selalu eksternal via breadboard + resistor).
 
 ## File pendukung yang harus selalu ada & diupdate
 
